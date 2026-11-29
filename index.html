@@ -399,7 +399,7 @@ function update(){
   $('tv').innerHTML=`${T.toFixed(1)}<small>°C</small>`;$('sv').innerHTML=`${$('s').value}<small>%</small>`;
   $('th').textContent=(T<TMIN||T>TMAX)?`시험 범위(${TMIN.toFixed(1)}~${TMAX.toFixed(1)} °C) 밖이라 추정이 부정확해요.`:'잘 모르면 그대로 두세요. 시험 셀 평균값이에요.';
   const m=model(), col=GC[m.g];
-  $('estTxt').innerHTML=`${m.cyOk?'누적 충전 횟수(입력)':'누적 충전 횟수(추정)'} <b>약 ${Math.round(m.Np)}회</b> · 하루 ${m.perDay.toFixed(2)}회<br>폰 1회 = 시험 셀 ${m.k.toFixed(3)}회로 환산 (${m.how})${m.note?'<br>'+m.note:''}`;
+  $('estTxt').innerHTML=`${m.cyOk?'누적 충전 횟수(입력)':'누적 충전 횟수(추정)'} <b>약 ${Math.round(m.Np)}회</b> · 하루 ${m.perDay.toFixed(2)}회`;
   // 배터리 그림
   const H=352, h=Math.max(0,Math.min(100,m.soh))/100*H;
   const fl=$('fill');fl.setAttribute('fill',col);animFill(fl,h);
