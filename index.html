@@ -27,7 +27,6 @@ a{color:var(--klein)}
 .top{flex:none;width:100%;display:flex;justify-content:space-between;align-items:center;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:12px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
 .brand svg{width:26px;height:26px}
-.pgno{font-size:13px;font-weight:600;color:var(--mut)}
 .pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
 .pager::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
@@ -71,6 +70,9 @@ h1{font-size:clamp(34px,4.6vw,58px);line-height:1.12;letter-spacing:-.035em;font
 input[type=range]{width:100%;accent-color:var(--klein);height:28px}
 .field.off{display:none}
 .lbl{font-weight:600;font-size:15px}
+.desc{font-size:12.5px;line-height:1.5;color:#8A93A8;margin-top:-4px}
+.two p.r small{font-size:12px;color:#8A93A8}
+.fact dt small{display:block;font-size:12.5px;font-weight:500;color:#8A93A8;margin-top:3px;line-height:1.45}
 .mode{justify-self:start}
 .est{background:var(--paper);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--mut);display:grid;gap:8px}
 .est b{color:var(--ink);font-size:18px;letter-spacing:-.01em}
@@ -94,8 +96,8 @@ input[type=range]{width:100%;accent-color:var(--klein);height:28px}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border-radius:20px;margin-bottom:48px}
 .fact{padding:24px 26px;border-left:1px solid var(--line)}
 .fact:first-child{border-left:0}
-.fact dt{font-size:14px;color:var(--mut);font-weight:600}
-.fact dd{margin:6px 0 0;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.fact dt{font-size:17px;color:var(--ink);font-weight:800;letter-spacing:-.01em}
+.fact dd{margin:10px 0 0;font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
 .fact dd span{display:block;font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:6px;line-height:1.45}
 
 /* 본문 구역 */
@@ -140,7 +142,8 @@ svg.chart{display:block;width:100%;height:auto}
   .wrap{padding:0 18px}
   .form{padding:20px}
   .fact{padding:18px}
-  .fact dd{font-size:24px}
+  .fact dd{font-size:27px}
+  .fact dt{font-size:16px}
   .cell{width:38vw}
   .readout .soh{font-size:60px}
   .mode button{padding:9px 10px}
@@ -155,7 +158,6 @@ svg.chart{display:block;width:100%;height:auto}
 <div class="app">
 <header class="top wrap">
   <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="7" y="3" width="12" height="21" rx="3" fill="none" stroke="#1435C8" stroke-width="2.2"/><rect x="10" y="1" width="6" height="3" rx="1" fill="#1435C8"/><rect x="9.5" y="11" width="7" height="10.5" rx="1.2" fill="#1435C8"/></svg>배터리 건강 진단</div>
-  <span class="pgno" id="pgno">1 / 4</span>
 </header>
 
 <main class="pager" id="pager">
@@ -165,11 +167,11 @@ svg.chart{display:block;width:100%;height:auto}
 <div class="hero">
   <div>
     <h1>내 배터리,<br>얼마나 남았을까</h1>
-    <p class="lead">하루 사용시간과 쓴 기간만 넣으면 충전 횟수를 계산해서, 지금 건강 상태와 남은 수명, 다 쓴 배터리가 갈 곳까지 알려 드려요.</p>
+    <p class="lead">하루 사용시간과 쓴 기간만 넣으면 충전 횟수를 계산해서, 지금 배터리 용량과 남은 수명, 다 쓴 배터리가 갈 곳까지 알려 드려요.</p>
     <form class="form" id="f" onsubmit="return false">
       <div class="field">
-        <div class="row"><label for="h">하루 평균 사용시간</label><output id="hv">5<small>시간</small></output></div>
-        <input type="range" id="h" min="0.5" max="12" step="0.5" value="5">
+        <div class="row"><label for="h">하루 평균 사용시간</label><output id="hv">3<small>시간</small></output></div>
+        <input type="range" id="h" min="0.5" max="12" step="0.5" value="3">
         <span class="hint">폰 설정의 화면 사용 시간(스크린 타임·디지털 웰빙) 하루 평균을 보면 돼요.</span>
       </div>
       <div class="field">
@@ -178,10 +180,12 @@ svg.chart{display:block;width:100%;height:auto}
       </div>
       <div class="field">
         <span class="lbl">최대 용량</span>
+        <span class="desc">새 배터리일 때를 100%로 보고, 지금 몇 %만큼 충전할 수 있는지 나타낸 값이에요. 폰 설정의 배터리 메뉴(배터리 상태·배터리 정보)에서 볼 수 있어요.</span>
         <div class="mode" role="group" aria-label="최대 용량을 아는지">
           <button type="button" id="mEst" aria-pressed="true">몰라요</button>
           <button type="button" id="mKnow" aria-pressed="false">알아요</button>
         </div>
+        <span class="desc" id="mDesc"></span>
       </div>
       <div class="field off" id="sf">
         <div class="row"><label for="s">설정에 나온 최대 용량</label><output id="sv">88<small>%</small></output></div>
@@ -194,7 +198,7 @@ svg.chart{display:block;width:100%;height:auto}
         <span class="hint" id="th">잘 모르면 그대로 두세요. 시험 셀 평균값이에요.</span>
       </div>
       <div class="est">
-        <div id="estTxt">추정 충전 횟수 –</div>
+        <div id="estTxt">누적 충전 횟수(추정) –</div>
         <details id="cyBox"><summary>충전 횟수를 정확히 알아요</summary>
           <input type="number" id="cy" inputmode="numeric" min="0" max="3000" placeholder="예: 412" aria-label="충전 횟수">
           <span class="hint">배터리 정보에 충전 횟수가 나오는 폰이면 그 값을 넣으세요. 넣으면 위 추정 대신 이 값을 써요.</span>
@@ -208,7 +212,7 @@ svg.chart{display:block;width:100%;height:auto}
 
   <div class="gauge" aria-live="polite">
     <div class="cell">
-      <svg viewBox="0 0 210 400" role="img" aria-labelledby="cellt"><title id="cellt">배터리 건강 상태 그림</title>
+      <svg viewBox="0 0 210 400" role="img" aria-labelledby="cellt"><title id="cellt">배터리 용량 그림</title>
         <defs><clipPath id="clip"><rect x="14" y="34" width="182" height="352" rx="26"/></clipPath></defs>
         <rect x="74" y="6" width="62" height="22" rx="7" fill="#0B1A3A"/>
         <rect x="6" y="26" width="198" height="368" rx="34" fill="#fff" stroke="#0B1A3A" stroke-width="6"/>
@@ -220,7 +224,7 @@ svg.chart{display:block;width:100%;height:auto}
       </svg>
     </div>
     <div class="readout">
-      <span class="cap" id="capLbl">추정 건강 상태(SOH)</span>
+      <span class="cap" id="capLbl">추정 배터리 용량</span>
       <span class="soh" id="sohBig">–<small>%</small></span>
       <span class="cap" id="capSub">새 배터리 대비 남은 용량</span>
       <span class="badge" id="badge"><b>–</b><span>–</span></span>
@@ -235,9 +239,9 @@ svg.chart{display:block;width:100%;height:auto}
 <h2>현재 배터리 세부 상황</h2>
 <p class="sub">첫 화면에 넣은 값으로 계산한 지금 상태예요.</p>
 <dl class="facts">
-  <div class="fact"><dt>현재 SOH</dt><dd id="f1">–<span></span></dd></div>
+  <div class="fact"><dt>현재 배터리 용량(SOH)</dt><dd id="f1">–<span></span></dd></div>
   <div class="fact"><dt>잔여 수명 (80%까지)</dt><dd id="f2">–<span></span></dd></div>
-  <div class="fact"><dt>열화 상태</dt><dd id="f3">–<span></span></dd></div>
+  <div class="fact"><dt>열화 상태<small>열화점: 배터리 용량이 줄어드는 속도가 바뀌는 지점이에요</small></dt><dd id="f3">–<span></span></dd></div>
   <div class="fact"><dt>폐배터리 등급</dt><dd id="f4">–<span></span></dd></div>
 </dl>
 <section class="block" id="curve">
@@ -254,16 +258,16 @@ svg.chart{display:block;width:100%;height:auto}
 <!-- 3. 원인 분석 -->
 <section class="page" id="p3" aria-label="원인 분석"><div class="wrap">
 <h2>배터리 수명의 원인 분석</h2>
-<p class="sub">무엇이 배터리를 닳게 할까. 측정한 636개 기록에서 SOH와 함께 움직인 두 요인이에요. 상관관계라서 원인이라고 단정할 수는 없어요.</p>
+<p class="sub">무엇이 배터리를 닳게 할까. 측정한 636개 기록에서 배터리 용량과 함께 움직인 두 요인이에요. 상관관계라서 원인이라고 단정할 수는 없어요.</p>
 <div class="two">
   <div class="sheet"><h3>방전 횟수 (시험 셀)</h3><p class="r" id="r1"></p><svg class="chart" id="cN" viewBox="0 0 400 260"></svg></div>
   <div class="sheet"><h3>평균 전지 온도</h3><p class="r" id="r2"></p><svg class="chart" id="cT" viewBox="0 0 400 260"></svg></div>
-  <div class="sheet plan"><h3>6조 모델이 말해 주는 것</h3><div id="coef" class="plan"></div></div>
+  <div class="sheet plan"><h3>결론</h3><div id="coef" class="plan"></div></div>
 </div>
 <div class="notes">
   <p>데이터: NASA Prognostics Center of Excellence, Li-ion Battery Aging Datasets (B0005·B0006·B0007·B0018), 관측 636개, 주변 온도 24 °C. 계산은 모두 이 브라우저 안에서 해요.</p>
   <p>계산 방법: 하루 충전 횟수 ≈ 사용시간 ÷ 7시간 + 0.05(대기 소모)로 잡았어요(가정값, 기종·사용 패턴마다 달라요). 시험 셀은 강하게 끝까지 방전하는 가속 시험이라 약 86회 만에 80%가 돼요. 폰은 기종마다 공식 수명이 달라서 특정 기종을 분석하지 않고, ‘충전 500회에 최대 용량 80%’라는 기준 수명을 가정해요(첫 화면에서 바꿀 수 있어요). 두 값의 비율로 폰 충전 1회를 시험 셀 기준 k회로 환산하고, 최대 용량을 넣으면 그 값이 곡선 위에 오도록 k를 내 폰에 맞게 다시 구해요.</p>
-  <p>한계: 폰 배터리도 시험 셀과 같은 모양으로 닳는다는 가정 위에 있어요. 이 데이터로 검증한 게 아니에요. 온도 효과는 시험 셀의 30~35 °C 범위에서만 나온 값이에요. SOH 60%까지의 예측은 시험 기록이 끝난 범위 밖으로 직선을 늘린 값이라 80% 예측보다 훨씬 불확실하고, 남은 수명은 모두 참고용 추정이에요.</p>
+  <p>한계: 폰 배터리도 시험 셀과 같은 모양으로 닳는다는 가정 위에 있어요. 이 데이터로 검증한 게 아니에요. 온도 효과는 시험 셀의 30~35 °C 범위에서만 나온 값이에요. 배터리 용량 60%까지의 예측은 시험 기록이 끝난 범위 밖으로 직선을 늘린 값이라 80% 예측보다 훨씬 불확실하고, 남은 수명은 모두 참고용 추정이에요.</p>
 </div>
 <button type="button" class="next" data-go="3">상태 점검 보기 <span aria-hidden="true">→</span></button>
 </div></section>
@@ -283,11 +287,11 @@ svg.chart{display:block;width:100%;height:auto}
 </div>
 <section class="block" id="grades">
   <h2 class="h2s">다 쓴 배터리는 이렇게 나눠요</h2>
-  <p class="sub">현재 SOH로 등급을 정하고, 다음 등급까지 3개월도 안 남았으면 ‘경계’로 표시해요.</p>
+  <p class="sub">현재 배터리 용량으로 등급을 정하고, 다음 등급까지 3개월도 안 남았으면 ‘경계’로 표시해요.</p>
   <div class="grades">
-    <div class="grade" data-g="A" style="color:var(--gA)"><span class="L" style="background:var(--gA)">A</span><span class="rng">SOH 80% 이상<small>계속 사용</small></span><p>원래 기기에서 그대로 써도 돼요.<span class="you">← 내 배터리</span><small>전기차 배터리 성능 보증이 보통 초기 용량의 80% 수준이에요.</small></p></div>
-    <div class="grade" data-g="B" style="color:var(--gB)"><span class="L" style="background:var(--gB)">B</span><span class="rng">SOH 60~80%<small>재사용</small></span><p>에너지저장장치(ESS)·무정전 전원(UPS)처럼 덜 힘든 일에 다시 써요.<span class="you">← 내 배터리</span><small>한국환경공단은 SOH 60%를 넘으면 재사용으로 분류해요.</small></p></div>
-    <div class="grade" data-g="C" style="color:var(--gC)"><span class="L" style="background:var(--gC)">C</span><span class="rng">SOH 60% 미만<small>재활용</small></span><p>분해·분쇄해서 니켈·코발트·리튬 같은 금속을 다시 뽑아요.<span class="you">← 내 배터리</span><small>한국환경공단 기준 60% 미만은 재활용으로 분류해요.</small></p></div>
+    <div class="grade" data-g="A" style="color:var(--gA)"><span class="L" style="background:var(--gA)">A</span><span class="rng">용량 80% 이상<small>계속 사용</small></span><p>원래 기기에서 그대로 써도 돼요.<span class="you">← 내 배터리</span><small>전기차 배터리 성능 보증이 보통 초기 용량의 80% 수준이에요.</small></p></div>
+    <div class="grade" data-g="B" style="color:var(--gB)"><span class="L" style="background:var(--gB)">B</span><span class="rng">용량 60~80%<small>재사용</small></span><p>에너지저장장치(ESS)·무정전 전원(UPS)처럼 덜 힘든 일에 다시 써요.<span class="you">← 내 배터리</span><small>한국환경공단은 배터리 용량 60%를 넘으면 재사용으로 분류해요.</small></p></div>
+    <div class="grade" data-g="C" style="color:var(--gC)"><span class="L" style="background:var(--gC)">C</span><span class="rng">용량 60% 미만<small>재활용</small></span><p>분해·분쇄해서 니켈·코발트·리튬 같은 금속을 다시 뽑아요.<span class="you">← 내 배터리</span><small>한국환경공단 기준 60% 미만은 재활용으로 분류해요.</small></p></div>
   </div>
 </section>
 <p class="credit">AI+X공학융합프로젝트 6조</p>
@@ -338,7 +342,9 @@ let known=false;
 // 기준 수명: 최대 용량 80%가 되는 폰 충전 횟수 (가정값, 기본 500회)
 const R80=()=>{const v=+$('r80').value;return isFinite(v)&&v>=100&&v<=3000?v:500};
 function press(a,b,on){$(a).setAttribute('aria-pressed',on);$(b).setAttribute('aria-pressed',!on)}
-function setMode(k){known=k;press('mKnow','mEst',k);$('sf').classList.toggle('off',!k);update()}
+const MD={false:'사용시간·기간으로 충전 횟수를 계산하고, 기준 수명을 가정해서 지금 용량을 추정해요.',true:'아래에 설정에 나온 값을 넣으세요. 실제 값이라 추정보다 정확하고, 남은 수명도 내 폰에 맞게 다시 계산해요.'};
+function setMode(k){known=k;press('mKnow','mEst',k);$('sf').classList.toggle('off',!k);$('mDesc').textContent=MD[k];update()}
+$('mDesc').textContent=MD[false];
 $('mEst').onclick=()=>setMode(false);$('mKnow').onclick=()=>setMode(true);
 ['h','mo','t','s','cy','r80'].forEach(id=>$(id).addEventListener('input',update));
 
@@ -390,23 +396,23 @@ function update(){
   $('tv').innerHTML=`${T.toFixed(1)}<small>°C</small>`;$('sv').innerHTML=`${$('s').value}<small>%</small>`;
   $('th').textContent=(T<TMIN||T>TMAX)?`시험 범위(${TMIN.toFixed(1)}~${TMAX.toFixed(1)} °C) 밖이라 추정이 부정확해요.`:'잘 모르면 그대로 두세요. 시험 셀 평균값이에요.';
   const m=model(), col=GC[m.g];
-  $('estTxt').innerHTML=`${m.cyOk?'입력한 충전 횟수':'추정 충전 횟수'} <b>약 ${Math.round(m.Np)}회</b> · 하루 ${m.perDay.toFixed(2)}회<br>폰 1회 = 시험 셀 ${m.k.toFixed(3)}회로 환산 (${m.how})${m.note?'<br>'+m.note:''}`;
+  $('estTxt').innerHTML=`${m.cyOk?'누적 충전 횟수(입력)':'누적 충전 횟수(추정)'} <b>약 ${Math.round(m.Np)}회</b> · 하루 ${m.perDay.toFixed(2)}회<br>폰 1회 = 시험 셀 ${m.k.toFixed(3)}회로 환산 (${m.how})${m.note?'<br>'+m.note:''}`;
   // 배터리 그림
   const H=352, h=Math.max(0,Math.min(100,m.soh))/100*H;
   const fl=$('fill');fl.setAttribute('fill',col);animFill(fl,h);
   $('sohBig').innerHTML=`${m.soh.toFixed(0)}<small>%</small>`;$('sohBig').style.color=col;
-  $('capLbl').textContent=known?'입력한 건강 상태(SOH)':'추정 건강 상태(SOH)';
+  $('capLbl').textContent=known?'입력한 배터리 용량':'추정 배터리 용량';
   $('badge').innerHTML=`<b style="background:${col}">${m.g}</b><span>${GT[m.g]}${m.edge?' · 경계':''}</span>`;
   // 결과 줄
   const days=c=>c/m.perDay;
   $('f1').innerHTML=`${m.soh.toFixed(1)}%<span>${known?'설정 값 입력':'사용량·온도로 추정'}</span>`;
   $('f2').innerHTML=m.to80<=0?`이미 지남<span>80% 아래로 내려왔어요</span>`:`${fmtSpan(days(m.to80))}<span>충전 약 ${Math.round(m.to80)}회 · ${m.how}</span>`;
   $('f3').innerHTML=`${m.state}<span>${m.stateSub}</span>`;
-  $('f4').innerHTML=`<span style="color:${col};font-size:inherit;font-weight:800;display:inline;margin:0">${m.g}등급</span> ${GT[m.g]}<span>${m.edge?'다음 등급까지 3개월도 안 남았어요':'현재 SOH 기준'}</span>`;
+  $('f4').innerHTML=`<span style="color:${col};font-size:inherit;font-weight:800;display:inline;margin:0">${m.g}등급</span> ${GT[m.g]}<span>${m.edge?'다음 등급까지 3개월도 안 남았어요':'현재 배터리 용량 기준'}</span>`;
   // 교체 시기
   const now=new Date(), at=c=>new Date(now.getTime()+days(c)*864e5);
-  $('w1').textContent=m.to80<=0?'이미 지났어요':fmtDate(at(m.to80));$('w1s').textContent=m.to80<=0?'':`SOH 80%까지 충전 약 ${Math.round(m.to80)}회`;
-  $('w2').textContent=m.to60<=0?'이미 지났어요':fmtDate(at(m.to60));$('w2s').textContent=m.to60<=0?'':`SOH 60%까지 충전 약 ${Math.round(m.to60)}회`;
+  $('w1').textContent=m.to80<=0?'이미 지났어요':fmtDate(at(m.to80));$('w1s').textContent=m.to80<=0?'':`배터리 용량 80%까지 충전 약 ${Math.round(m.to80)}회`;
+  $('w2').textContent=m.to60<=0?'이미 지났어요':fmtDate(at(m.to60));$('w2s').textContent=m.to60<=0?'':`배터리 용량 60%까지 충전 약 ${Math.round(m.to60)}회`;
   document.querySelectorAll('.grade').forEach(e=>e.classList.toggle('me',e.dataset.g===m.g));
   checkup(m);
   drawMain(m);
@@ -416,25 +422,25 @@ function update(){
 const fmtGain=d=>d<1?'거의 차이 없음':d<45?`약 ${Math.round(d)}일 늦춰져요`:`${fmtSpan(d)} 늦춰져요`;
 function checkup(m){
   const tgt=m.to80>0?80:m.to60>0?60:null, col=GC[m.g];
-  $('chkSub').innerHTML=`지금 <b style="color:${col}">${m.g}등급 · ${GT[m.g]}</b>${m.edge?' (경계)':''}, 추정 SOH ${m.soh.toFixed(0)}%예요. 교체 시기와 지금 하면 좋은 일을 정리했어요.`;
+  $('chkSub').innerHTML=`지금 <b style="color:${col}">${m.g}등급 · ${GT[m.g]}</b>${m.edge?' (경계)':''}, 추정 배터리 용량 ${m.soh.toFixed(0)}%예요. 교체 시기와 지금 하면 좋은 일을 정리했어요.`;
   const R=[];
   if(m.g==='A'&&!m.edge)R.push(['gen','교체는 아직 필요 없어요','원래 기기에서 그대로 써도 되는 상태예요. 위 날짜쯤 다시 점검해 보세요.']);
   if(m.g==='A'&&m.edge)R.push(['gen','교체를 미리 알아보세요','3개월 안에 80% 아래로 내려갈 것 같아요. 배터리 교체 비용과 시기를 미리 확인해 두세요.']);
   if(m.g==='B')R.push(['gen','배터리 교체를 권해요','80% 아래에서는 한 번 충전으로 쓰는 시간이 눈에 띄게 줄어요. 빼낸 배터리는 재사용(B등급) 대상이에요.']);
   if(m.g==='C')R.push(['gen','배터리를 바꾸세요','재사용 기준 아래예요. 부풀거나 뜨거워지면 바로 쓰지 말고 서비스센터에 맡기세요.']);
-  R.push(['ours','덜 뜨겁게 쓰세요',`온도가 높을수록 SOH가 낮았어요(r = ${rT.toFixed(2)}). 충전하면서 게임·영상, 한여름 차 안처럼 뜨거운 곳은 피하는 게 좋아요.`]);
+  R.push(['ours','덜 뜨겁게 쓰세요',`온도가 높을수록 배터리 용량이 낮았어요(r = ${rT.toFixed(2)}). 충전하면서 게임·영상, 한여름 차 안처럼 뜨거운 곳은 피하는 게 좋아요.`]);
   R.push(['ours','필요 없는 충전·방전을 줄이세요',`충전 횟수가 가장 강한 요인이었어요(r = ${rN.toFixed(2)}). 같은 일을 하면서 배터리를 덜 쓰면 그만큼 오래가요.`]);
   R.push(['gen','버릴 땐 수거함으로','다 쓴 폰·배터리는 일반 쓰레기에 넣지 말고 폐휴대폰·폐건전지 수거함이나 판매점에 반납하세요.']);
   const TAG={ours:'6조 분석 결과',gen:'일반 안내'};
   $('recs').innerHTML='<ul>'+R.map(([t,b,d])=>`<li><span class="tag ${t}">${TAG[t]}</span><b>${b}</b>${d}</li>`).join('')+'</ul>';
   // 바꾸면: 온도 1 °C ↓, 하루 사용 1시간 ↓
-  if(tgt==null){$('whatif').innerHTML='<ul><li>이미 SOH 60% 아래라 계산할 남은 구간이 없어요.</li></ul>';return}
+  if(tgt==null){$('whatif').innerHTML='<ul><li>이미 배터리 용량 60% 아래라 계산할 남은 구간이 없어요.</li></ul>';return}
   const rem=tgt===80?m.to80:m.to60, base=rem/m.perDay;
   const remT=Math.max(0,(nAt(tgt,m.T-1)-m.nNow)/m.k), gT=remT/m.perDay-base;
   const pd2=m.perDay-1/7, gH=pd2>0.05?rem/pd2-base:null;
   const L=[[`평소 온도 1 °C 낮추기`,fmtGain(gT),`모델의 온도 계수 ${M4[3].toFixed(2)}%p/°C로 계산`]];
   if(gH!=null&&m.h>1)L.push([`하루 사용 1시간 줄이기`,fmtGain(gH),`하루 충전 ${m.perDay.toFixed(2)}회 → ${pd2.toFixed(2)}회`]);
-  $('whatif').innerHTML=`<ul>${L.map(([a,b,c])=>`<li><b>${a}</b><span class="big">${b}</span><br><span class="hint">SOH ${tgt}%까지 · ${c}</span></li>`).join('')}</ul>`;
+  $('whatif').innerHTML=`<ul>${L.map(([a,b,c])=>`<li><b>${a}</b><span class="big">${b}</span><br><span class="hint">배터리 용량 ${tgt}%까지 · ${c}</span></li>`).join('')}</ul>`;
 }
 
 // ===== SVG =====
@@ -478,12 +484,12 @@ function scatter(id,xs,ys,xl,fmt,lineB){const s=$(id);const W=400,H=260,pad=[10,
 
 scatter('cN',nA,yA,'회',v=>v.toFixed(0));scatter('cT',tA,yA,'°C',v=>v.toFixed(1));
 const rN=corr(nA,yA), rT=corr(tA,yA);
-$('r1').textContent=`많이 쓸수록 줄어요 · 상관계수 r = ${rN.toFixed(2)}`;
-$('r2').textContent=`뜨겁게 쓸수록 줄어요 · 상관계수 r = ${rT.toFixed(2)}`;
+$('r1').innerHTML=`많이 쓸수록 줄어요 · 상관계수 r = ${rN.toFixed(2)} <small>(−1에 가까울수록 한쪽이 늘면 다른 쪽이 뚜렷하게 줄어요)</small>`;
+$('r2').innerHTML=`뜨겁게 쓸수록 줄어요 · 상관계수 r = ${rT.toFixed(2)} <small>(−1에 가까울수록 한쪽이 늘면 다른 쪽이 뚜렷하게 줄어요)</small>`;
 {const b1=M4[1],b2=M4[1]+M4[2];
 $('coef').innerHTML=`<div class="when">열화점<b>시험 셀 약 ${PW.c}회</b><span class="hint">여기서 닳는 속도가 바뀌어요. 1회당 ${(-b1).toFixed(2)}%p → ${(-b2).toFixed(2)}%p</span></div>
-<div class="when">온도 1 °C 오를 때<b>SOH ${M4[3].toFixed(2)}%p</b><span class="hint">같은 방전 횟수라면 뜨거울수록 낮았어요</span></div>
-<div class="when">모델 설명력<b>R² ${(()=>{const m=yA.reduce((s,x)=>s+x,0)/yA.length;let a=0,b=0;ALL.forEach(p=>{const e=p.soh-fT(p.n,p.t);a+=e*e;b+=(p.soh-m)**2});return(1-a/b).toFixed(2)})()}</b><span class="hint">SOH = b0 + b1·N + b2·max(0, N−${PW.c}) + b3·T</span></div>`;}
+<div class="when">온도 1 °C 오를 때<b>배터리 용량 ${M4[3].toFixed(2)}%p</b><span class="hint">같은 방전 횟수라면 뜨거울수록 낮았어요</span></div>
+<div class="when">모델 설명력<b>R² ${(()=>{const m=yA.reduce((s,x)=>s+x,0)/yA.length;let a=0,b=0;ALL.forEach(p=>{const e=p.soh-fT(p.n,p.t);a+=e*e;b+=(p.soh-m)**2});return(1-a/b).toFixed(2)})()}</b><span class="hint">용량 = b0 + b1·N + b2·max(0, N−${PW.c}) + b3·T</span></div>`;}
 window.__dbg={M4,PW,rN,rT,TMIN,TMAX,model};
 
 // ===== 페이지 넘기기 =====
@@ -492,7 +498,7 @@ let cur=0;
 const go=i=>pager.scrollTo({left:i*pager.clientWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.go)));
 function sync(){const i=Math.max(0,Math.min(NP-1,Math.round(pager.scrollLeft/pager.clientWidth)));if(i===cur)return;cur=i;
-  tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i));$('pgno').textContent=`${i+1} / ${NP}`}
+  tabs.forEach((t,j)=>t.setAttribute('aria-selected',j===i))}
 pager.addEventListener('scroll',sync,{passive:true});
 addEventListener('resize',()=>{pager.scrollTo({left:cur*pager.clientWidth})});
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.key==='ArrowRight')go(Math.min(NP-1,cur+1));if(e.key==='ArrowLeft')go(Math.max(0,cur-1))});
