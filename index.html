@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배터리 건강 진단</title>
+<meta name="theme-color" content="#EEF1F5">
+<meta name="apple-mobile-web-app-title" content="배터리 진단">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='7' y='3' width='12' height='21' rx='3' fill='none' stroke='%231435C8' stroke-width='2.2'/%3E%3Crect x='9.5' y='11' width='7' height='10.5' rx='1.2' fill='%231435C8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --paper:#EEF1F5; --sheet:#FFFFFF; --ink:#0B1A3A; --mut:#5B6680; --line:#D5DAE3;
+  --klein:#1435C8; --klein-t:#E3E8FB;
+  --gA:#1435C8; --gB:#E39B12; --gC:#C8323C;
+  --tA:#E3E8FB; --tB:#FCF0D9; --tC:#F8E1E3;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:hidden;font-size:16px;line-height:1.55;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:var(--klein)}
+:focus-visible{outline:3px solid var(--klein);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* 머리줄 */
+.top{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+.top nav{display:flex;gap:22px;font-size:14px}
+.top nav a{color:var(--mut);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+
+/* 첫 화면 */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:56px;align-items:center;padding:28px 0 56px}
+h1{font-size:clamp(34px,4.6vw,58px);line-height:1.12;letter-spacing:-.035em;font-weight:800;margin:0 0 16px}
+.lead{color:var(--mut);font-size:18px;max-width:34em;margin:0 0 30px}
+.form{background:var(--sheet);border-radius:20px;padding:26px 28px;display:grid;gap:22px;box-shadow:0 1px 0 var(--line)}
+.mode{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--paper);border-radius:12px;padding:4px;gap:4px}
+.mode button{border:0;background:transparent;font:inherit;font-weight:600;font-size:14px;color:var(--mut);padding:9px 16px;border-radius:9px;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(11,26,58,.12)}
+.field{display:grid;gap:8px}
+.field .row{display:flex;justify-content:space-between;align-items:baseline}
+.field label{font-weight:600;font-size:15px}
+.field output{font-weight:800;font-size:24px;letter-spacing:-.02em}
+.field output small{font-size:14px;font-weight:600;color:var(--mut);margin-left:3px}
+.field .hint{font-size:13px;color:var(--mut)}
+input[type=range]{width:100%;accent-color:var(--klein);height:28px}
+.field.off{display:none}
+
+/* 배터리 그림 */
+.gauge{display:flex;justify-content:center;align-items:center;gap:28px}
+.cell{position:relative;width:min(210px,42vw);aspect-ratio:210/400}
+.cell svg{width:100%;height:100%;overflow:visible}
+#fill{transition:y .9s cubic-bezier(.2,.8,.2,1),height .9s cubic-bezier(.2,.8,.2,1),fill .4s}
+.readout{display:grid;gap:6px}
+.readout .soh{font-size:clamp(64px,8vw,104px);font-weight:800;letter-spacing:-.05em;line-height:.9}
+.readout .soh small{font-size:.38em;letter-spacing:-.01em;margin-left:4px}
+.readout .cap{color:var(--mut);font-size:15px}
+.badge{display:inline-flex;align-items:center;gap:10px;margin-top:14px;font-weight:700;font-size:17px}
+.badge b{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#fff;font-size:22px;font-weight:800}
+
+/* 결과 줄 */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sheet);border-radius:20px;margin-bottom:72px}
+.fact{padding:24px 26px;border-left:1px solid var(--line)}
+.fact:first-child{border-left:0}
+.fact dt{font-size:14px;color:var(--mut);font-weight:600}
+.fact dd{margin:6px 0 0;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.fact dd span{display:block;font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:6px;line-height:1.45}
+
+/* 본문 구역 */
+section.block{margin-bottom:80px}
+h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.03em;line-height:1.2;margin:0 0 10px;font-weight:800}
+.sub{color:var(--mut);max-width:40em;margin:0 0 26px}
+.sheet{background:var(--sheet);border-radius:20px;padding:24px 26px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--mut);margin-bottom:8px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+svg.chart{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+.two h3{font-size:17px;margin:0 0 2px;letter-spacing:-.01em}
+.two p.r{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.plan{display:grid;gap:18px}
+.plan .when{font-size:15px;border-top:1px solid var(--line);padding-top:14px}
+.plan .when:first-of-type{border-top:0;padding-top:0}
+.plan .when b{display:block;font-size:24px;letter-spacing:-.02em}
+
+/* 등급표 */
+.grades{display:grid;gap:12px}
+.grade{display:grid;grid-template-columns:72px 160px 1fr;gap:22px;align-items:center;background:var(--sheet);border-radius:18px;padding:20px 24px;border:2px solid transparent;transition:border-color .3s}
+.grade.me{border-color:currentColor}
+.grade .L{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;color:#fff;font-size:28px;font-weight:800}
+.grade .rng{font-weight:800;font-size:20px;letter-spacing:-.02em;color:var(--ink)}
+.grade .rng small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.grade p{margin:0;color:var(--ink)}
+.grade p small{display:block;color:var(--mut);font-size:13px;margin-top:4px}
+.grade .you{font-size:13px;font-weight:700;margin-left:8px;display:none}
+.grade.me .you{display:inline}
+
+footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--mut);font-size:13px;line-height:1.7}
+footer p{margin:0 0 6px;max-width:72em}
+
+.hero>*,.fact,.two>*,.grade>*{min-width:0}
+@media (max-width:900px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:36px}
+  .gauge{order:-1;gap:20px}
+  .facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .fact:nth-child(3){border-left:0}
+  .fact:nth-child(n+3){border-top:1px solid var(--line)}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .top nav{display:none}
+}
+@media (max-width:520px){
+  .wrap{padding:0 18px}
+  .form{padding:20px}
+  .fact{padding:18px}
+  .fact dd{font-size:24px}
+  .cell{width:38vw}
+  .readout .soh{font-size:60px}
+  .mode button{padding:9px 10px}
+  .grade{grid-template-columns:56px minmax(0,1fr);gap:14px}
+  .grade .L{width:48px;height:48px;font-size:24px}
+  .grade p{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){#fill{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="7" y="3" width="12" height="21" rx="3" fill="none" stroke="#1435C8" stroke-width="2.2"/><rect x="10" y="1" width="6" height="3" rx="1" fill="#1435C8"/><rect x="9.5" y="11" width="7" height="10.5" rx="1.2" fill="#1435C8"/></svg>배터리 건강 진단</div>
+  <nav><a href="#curve">열화 곡선</a><a href="#factors">영향 요인</a><a href="#grades">등급 기준</a></nav>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <h1>내 배터리,<br>얼마나 남았을까</h1>
+    <p class="lead">방전 횟수와 평균 온도를 넣으면 지금 건강 상태와 남은 수명을 추정하고, 다 쓴 배터리가 어디로 가야 하는지 등급을 매겨 드려요.</p>
+    <form class="form" id="f" onsubmit="return false">
+      <div class="mode" role="group" aria-label="입력 방식">
+        <button type="button" id="mEst" aria-pressed="true">상태를 몰라요</button>
+        <button type="button" id="mKnow" aria-pressed="false">상태를 알아요</button>
+      </div>
+      <div class="field">
+        <div class="row"><label for="n">방전 횟수</label><output id="nv">60<small>회</small></output></div>
+        <input type="range" id="n" min="0" max="170" step="1" value="60">
+        <span class="hint">완전히 충전했다가 다 쓴 횟수예요. 시험 셀은 1~168회 범위예요.</span>
+      </div>
+      <div class="field" id="tf">
+        <div class="row"><label for="t">평균 전지 온도</label><output id="tv">32.5<small>°C</small></output></div>
+        <input type="range" id="t" min="28" max="37" step="0.1" value="32.5">
+        <span class="hint" id="th">쓰는 동안 배터리 자체 온도의 평균이에요.</span>
+      </div>
+      <div class="field off" id="sf">
+        <div class="row"><label for="s">현재 배터리 성능</label><output id="sv">88<small>%</small></output></div>
+        <input type="range" id="s" min="40" max="100" step="1" value="88">
+        <span class="hint">휴대폰 설정의 배터리 성능(최대 용량) 값을 넣으면 돼요.</span>
+      </div>
+      <div class="field">
+        <div class="row"><label for="d">하루 방전 횟수</label><output id="dv">1<small>회</small></output></div>
+        <input type="range" id="d" min="0.2" max="3" step="0.1" value="1">
+        <span class="hint">남은 수명을 날짜로 바꿀 때만 써요.</span>
+      </div>
+    </form>
+  </div>
+
+  <div class="gauge" aria-live="polite">
+    <div class="cell">
+      <svg viewBox="0 0 210 400" role="img" aria-labelledby="cellt"><title id="cellt">배터리 건강 상태 그림</title>
+        <defs><clipPath id="clip"><rect x="14" y="34" width="182" height="352" rx="26"/></clipPath></defs>
+        <rect x="74" y="6" width="62" height="22" rx="7" fill="#0B1A3A"/>
+        <rect x="6" y="26" width="198" height="368" rx="34" fill="#fff" stroke="#0B1A3A" stroke-width="6"/>
+        <g clip-path="url(#clip)">
+          <rect x="14" y="34" width="182" height="352" fill="#F3F5F8"/>
+          <rect id="fill" x="14" y="386" width="182" height="0" fill="#1435C8"/>
+        </g>
+        <g id="ticks" font-family="P" font-size="13" font-weight="700"></g>
+      </svg>
+    </div>
+    <div class="readout">
+      <span class="cap" id="capLbl">추정 건강 상태(SOH)</span>
+      <span class="soh" id="sohBig">–<small>%</small></span>
+      <span class="cap" id="capSub">새 배터리 대비 남은 용량</span>
+      <span class="badge" id="badge"><b>–</b><span>–</span></span>
+    </div>
+  </div>
+</section>
+
+<dl class="facts">
+  <div class="fact"><dt>현재 SOH</dt><dd id="f1">–<span></span></dd></div>
+  <div class="fact"><dt>잔여 수명 (80%까지)</dt><dd id="f2">–<span></span></dd></div>
+  <div class="fact"><dt>열화 상태</dt><dd id="f3">–<span></span></dd></div>
+  <div class="fact"><dt>폐배터리 등급</dt><dd id="f4">–<span></span></dd></div>
+</dl>
+
+<section class="block" id="curve">
+  <h2>내 배터리는 열화 곡선의 어디쯤일까</h2>
+  <p class="sub">NASA 시험 셀 4개가 실제로 닳아 간 기록 위에 내 배터리를 올려 봤어요. 꺾이는 점(열화점)을 지나면 닳는 속도가 바뀌어요.</p>
+  <div class="sheet">
+    <div class="legend"><span><i style="background:#B7BFCE"></i>시험 셀 4개 측정값</span><span><i style="background:var(--klein)"></i>6조 열화 모델</span><span><i style="background:var(--ink);height:8px;width:8px;border-radius:4px"></i>내 배터리</span><span><i style="background:var(--ink);opacity:.5"></i>앞으로 예상</span></div>
+    <svg class="chart" id="main" viewBox="0 0 1100 440"></svg>
+  </div>
+</section>
+
+<section class="block" id="factors">
+  <h2>무엇이 배터리를 닳게 할까</h2>
+  <p class="sub">측정한 636개 기록에서 SOH와 함께 움직인 두 요인이에요. 상관관계라서 원인이라고 단정할 수는 없어요.</p>
+  <div class="two">
+    <div class="sheet"><h3>방전 횟수</h3><p class="r" id="r1"></p><svg class="chart" id="cN" viewBox="0 0 400 260"></svg></div>
+    <div class="sheet"><h3>평균 전지 온도</h3><p class="r" id="r2"></p><svg class="chart" id="cT" viewBox="0 0 400 260"></svg></div>
+    <div class="sheet plan"><h3>교체 시기 점검</h3>
+      <div class="when">원래 용도로 쓸 수 있는 마지막 날<b id="w1">–</b><span id="w1s" class="hint"></span></div>
+      <div class="when">재사용도 어려워지는 날<b id="w2">–</b><span id="w2s" class="hint"></span></div>
+      <div class="when" style="color:var(--mut);font-size:13px">오늘 날짜와 하루 방전 횟수로 계산했어요.</div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="grades">
+  <h2>다 쓴 배터리는 이렇게 나눠요</h2>
+  <p class="sub">현재 SOH로 등급을 정하고, 다음 등급까지 남은 횟수가 30회 미만이면 ‘경계’로 표시해요.</p>
+  <div class="grades">
+    <div class="grade" data-g="A" style="color:var(--gA)"><span class="L" style="background:var(--gA)">A</span><span class="rng">SOH 80% 이상<small>계속 사용</small></span><p>원래 기기에서 그대로 써도 돼요.<span class="you">← 내 배터리</span><small>전기차 배터리 성능 보증이 보통 초기 용량의 80% 수준이에요.</small></p></div>
+    <div class="grade" data-g="B" style="color:var(--gB)"><span class="L" style="background:var(--gB)">B</span><span class="rng">SOH 60~80%<small>재사용</small></span><p>에너지저장장치(ESS)·무정전 전원(UPS)처럼 덜 힘든 일에 다시 써요.<span class="you">← 내 배터리</span><small>한국환경공단은 SOH 60%를 넘으면 재사용으로 분류해요.</small></p></div>
+    <div class="grade" data-g="C" style="color:var(--gC)"><span class="L" style="background:var(--gC)">C</span><span class="rng">SOH 60% 미만<small>재활용</small></span><p>분해·분쇄해서 니켈·코발트·리튬 같은 금속을 다시 뽑아요.<span class="you">← 내 배터리</span><small>한국환경공단 기준 60% 미만은 재활용으로 분류해요.</small></p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>데이터: NASA Prognostics Center of Excellence, Li-ion Battery Aging Datasets (B0005·B0006·B0007·B0018), 관측 636개, 주변 온도 24 °C. 계산은 모두 이 브라우저 안에서 해요.</p>
+  <p>한계: 시험 셀 4개로 만든 모델이라 휴대폰·전기차 배터리와 수명 규모가 달라요. 앞부분만 학습해 뒷부분을 맞혀 본 검증에서 열화점 모델이 더 정확했던 경우는 16번 중 3번이라, 남은 수명은 참고용 추정이에요. ‘상태를 알아요’에서는 내 배터리의 평균 열화 속도를 써요.</p>
+  <p>AI+X공학융합프로젝트 6조</p>
+</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+// ===== 회귀 계산 =====
+function solve(A,v){const n=v.length,M=A.map((r,i)=>[...r,v[i]]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+ for(let r=0;r<n;r++)if(r!==c){const f=M[r][c]/M[c][c];for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k]}}return M.map((r,i)=>r[n]/r[i])}
+function ols(F,y){const k=F[0].length,A=[...Array(k)].map(()=>Array(k).fill(0)),v=Array(k).fill(0);
+ F.forEach((f,i)=>{for(let p=0;p<k;p++){v[p]+=f[p]*y[i];for(let q=0;q<k;q++)A[p][q]+=f[p]*f[q]}});const b=solve(A,v);
+ let sse=0;F.forEach((f,i)=>{const e=y[i]-f.reduce((s,x,j)=>s+x*b[j],0);sse+=e*e});return{b,sse}}
+const corr=(a,b)=>{const n=a.length,ma=a.reduce((s,x)=>s+x,0)/n,mb=b.reduce((s,x)=>s+x,0)/n;let sab=0,saa=0,sbb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)**2;sbb+=(b[i]-mb)**2}return sab/Math.sqrt(saa*sbb)};
+
+// ===== 데이터 =====
+const S=ANALYSIS.series, IDS=Object.keys(S);
+const ALL=[];IDS.forEach(k=>S[k].cycle.forEach((c,i)=>ALL.push({id:k,n:c,soh:S[k].soh[i],t:S[k].temp[i]})));
+const yA=ALL.map(p=>p.soh), nA=ALL.map(p=>p.n), tA=ALL.map(p=>p.t);
+const TMIN=Math.min(...tA), TMAX=Math.max(...tA), TMEAN=tA.reduce((s,x)=>s+x,0)/tA.length;
+// 다중회귀: SOH = b0 + b1·N + b2·T (네 셀 합침)
+const MLR=ols(ALL.map(p=>[1,p.n,p.t]),yA).b;
+// 열화점 모델(합친 데이터, 꺾인 직선): SOH = b0 + b1·N + b2·max(0,N−c)
+let PW=null;{const cs=[...new Set(nA)].sort((a,b)=>a-b);for(const c of cs){const lo=nA.filter(x=>x<=c).length;if(lo<60||ALL.length-lo<60)continue;
+ const r=ols(ALL.map(p=>[1,p.n,Math.max(0,p.n-c)]),yA);if(!PW||r.sse<PW.sse)PW={c,b:r.b,sse:r.sse}}}
+const pw=n=>PW.b[0]+PW.b[1]*n+PW.b[2]*Math.max(0,n-PW.c);
+const SL_BEFORE=PW.b[1], SL_AFTER=PW.b[1]+PW.b[2];
+
+// ===== 입력 =====
+const $=id=>document.getElementById(id);
+let known=false;
+function setMode(k){known=k;$('mEst').setAttribute('aria-pressed',!k);$('mKnow').setAttribute('aria-pressed',k);$('sf').classList.toggle('off',!k);$('tf').classList.toggle('off',k);update()}
+$('mEst').onclick=()=>setMode(false);$('mKnow').onclick=()=>setMode(true);
+['n','t','s','d'].forEach(id=>$(id).addEventListener('input',update));
+
+const GC={A:'#1435C8',B:'#E39B12',C:'#C8323C'}, GT={A:'계속 사용',B:'재사용',C:'재활용'};
+const gradeOf=s=>s>=80?'A':s>=60?'B':'C';
+const fmtDate=d=>`${d.getFullYear()}년 ${d.getMonth()+1}월`;
+
+function model(){
+  const N=+$('n').value, T=+$('t').value, perDay=+$('d').value;
+  let soh, rate, how;
+  if(known){soh=+$('s').value; rate=N>0?(100-soh)/N:Math.abs(SL_BEFORE); how='내 평균 속도'; if(rate<=0)rate=Math.abs(SL_BEFORE)*.25}
+  else{soh=Math.min(100,MLR[0]+MLR[1]*N+MLR[2]*T); rate=Math.abs(N<PW.c?SL_BEFORE:SL_AFTER); how='시험 셀 기준'}
+  const to=thr=>soh<=thr?0:(soh-thr)/rate;
+  const g=gradeOf(soh), next=g==='A'?80:g==='B'?60:null, toNext=next==null?null:to(next);
+  const edge=toNext!=null&&toNext<30;
+  let state,stateSub;
+  if(soh<60){state='수명 말기';stateSub='재사용 기준 아래로 내려왔어요'}
+  else if(N>=PW.c){state='열화점 지남';stateSub=`${PW.c}회에서 꺾인 뒤 회당 ${Math.abs(SL_AFTER).toFixed(2)}%p씩 줄어요`}
+  else{state='초기 구간';stateSub=`${PW.c}회 전까지 회당 ${Math.abs(SL_BEFORE).toFixed(2)}%p씩 줄어요`}
+  return{N,T,perDay,soh,rate,how,to80:to(80),to60:to(60),g,edge,state,stateSub}
+}
+
+function update(){
+  const N=+$('n').value,T=+$('t').value;
+  $('nv').innerHTML=`${N}<small>회</small>`;$('tv').innerHTML=`${T.toFixed(1)}<small>°C</small>`;
+  $('sv').innerHTML=`${$('s').value}<small>%</small>`;$('dv').innerHTML=`${(+$('d').value).toFixed(1)}<small>회</small>`;
+  $('th').textContent=(T<TMIN||T>TMAX)?`측정 범위(${TMIN.toFixed(1)}~${TMAX.toFixed(1)} °C) 밖이라 추정이 부정확해요.`:'쓰는 동안 배터리 자체 온도의 평균이에요.';
+  const m=model(), col=GC[m.g];
+  // 배터리 그림
+  const H=352, h=Math.max(0,Math.min(100,m.soh))/100*H;
+  const fl=$('fill');fl.setAttribute('y',386-h);fl.setAttribute('height',h);fl.setAttribute('fill',col);
+  $('sohBig').innerHTML=`${m.soh.toFixed(0)}<small>%</small>`;$('sohBig').style.color=col;
+  $('capLbl').textContent=known?'입력한 건강 상태(SOH)':'추정 건강 상태(SOH)';
+  $('badge').innerHTML=`<b style="background:${col}">${m.g}</b><span>${GT[m.g]}${m.edge?' · 경계':''}</span>`;
+  // 결과 줄
+  const days=c=>c/m.perDay;
+  $('f1').innerHTML=`${m.soh.toFixed(1)}%<span>${known?'직접 입력':'방전 횟수·온도로 추정'}</span>`;
+  $('f2').innerHTML=m.to80<=0?`이미 지남<span>80% 아래로 내려왔어요</span>`:`${Math.round(m.to80)}회<span>약 ${Math.max(1,Math.round(days(m.to80)/30))}개월 · ${m.how}</span>`;
+  $('f3').innerHTML=`${m.state}<span>${m.stateSub}</span>`;
+  $('f4').innerHTML=`<span style="color:${col};font-size:inherit;font-weight:800;display:inline;margin:0">${m.g}등급</span> ${GT[m.g]}<span>${m.edge?'다음 등급까지 30회도 안 남았어요':'현재 SOH 기준'}</span>`;
+  // 교체 시기
+  const now=new Date(), at=c=>new Date(now.getTime()+days(c)*864e5);
+  $('w1').textContent=m.to80<=0?'이미 지났어요':fmtDate(at(m.to80));$('w1s').textContent=m.to80<=0?'':`SOH 80%까지 약 ${Math.round(m.to80)}회`;
+  $('w2').textContent=m.to60<=0?'이미 지났어요':fmtDate(at(m.to60));$('w2s').textContent=m.to60<=0?'':`SOH 60%까지 약 ${Math.round(m.to60)}회`;
+  document.querySelectorAll('.grade').forEach(e=>e.classList.toggle('me',e.dataset.g===m.g));
+  drawMain(m);
+}
+
+// ===== SVG =====
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,x,y,s,a){const t=el('text',Object.assign({x,y,fill:'#5B6680','font-size':13,'font-family':'Pretendard,-apple-system,sans-serif'},a||{}),p);t.textContent=s;return t}
+function axes(svg,W,H,pad,xr,yr){const X=v=>pad[3]+(v-xr[0])/(xr[1]-xr[0])*(W-pad[1]-pad[3]),Y=v=>H-pad[2]-(v-yr[0])/(yr[1]-yr[0])*(H-pad[0]-pad[2]);return{X,Y}}
+
+function drawMain(m){
+  const s=$('main');s.innerHTML='';const W=1100,H=440,pad=[16,24,40,52];
+  const xmax=Math.max(180,Math.ceil((m.N+Math.min(m.to60,400))/20)*20);
+  const xr=[0,Math.min(xmax,420)],yr=[40,102],{X,Y}=axes(s,W,H,pad,xr,yr);
+  // 등급 띠
+  [[80,102,'#E3E8FB','A 계속 사용'],[60,80,'#FCF0D9','B 재사용'],[40,60,'#F8E1E3','C 재활용']].forEach(([a,b,c,l])=>{el('rect',{x:X(0),y:Y(b),width:X(xr[1])-X(0),height:Y(a)-Y(b),fill:c,opacity:.7},s);txt(s,X(xr[1])-10,Y(a)-10,l,{'text-anchor':'end','font-weight':700,fill:'#0B1A3A',opacity:.55})});
+  for(let v=40;v<=100;v+=10){el('line',{x1:X(0),x2:X(xr[1]),y1:Y(v),y2:Y(v),stroke:'#fff','stroke-width':1},s);txt(s,pad[3]-10,Y(v)+4,v+'%',{'text-anchor':'end'})}
+  for(let v=0;v<=xr[1];v+=xr[1]>240?50:20)txt(s,X(v),H-pad[2]+22,v,{'text-anchor':'middle'});
+  txt(s,X(xr[1]),H-6,'방전 횟수(회)',{'text-anchor':'end'});
+  // 측정값
+  ALL.forEach(p=>el('circle',{cx:X(p.n),cy:Y(p.soh),r:2.4,fill:'#8C97AD',opacity:.45},s));
+  // 모델선
+  const pts=[0,PW.c,180].map(n=>[X(n),Y(pw(n))]);
+  el('path',{d:'M'+pts.map(p=>p.join(' ')).join('L'),stroke:'#1435C8','stroke-width':4,fill:'none','stroke-linejoin':'round'},s);
+  el('circle',{cx:X(PW.c),cy:Y(pw(PW.c)),r:7,fill:'#fff',stroke:'#1435C8','stroke-width':3},s);
+  txt(s,X(PW.c)+12,Y(pw(PW.c))-12,`열화점 ${PW.c}회`,{fill:'#1435C8','font-weight':700,'font-size':15});
+  // 내 배터리 + 앞으로
+  const endN=m.N+Math.max(0,(m.soh-40)/m.rate), eN=Math.min(endN,xr[1]);
+  el('path',{d:`M${X(m.N)} ${Y(m.soh)}L${X(eN)} ${Y(m.soh-(eN-m.N)*m.rate)}`,stroke:'#0B1A3A','stroke-width':2.5,'stroke-dasharray':'7 7',fill:'none',opacity:.6},s);
+  [[80,m.to80],[60,m.to60]].forEach(([thr,c])=>{if(c>0&&m.N+c<=xr[1]){el('circle',{cx:X(m.N+c),cy:Y(thr),r:5,fill:'#0B1A3A'},s);txt(s,X(m.N+c)-10,Y(thr)+26,`${Math.round(m.N+c)}회`,{'text-anchor':'end',fill:'#0B1A3A','font-weight':700})}});
+  el('circle',{cx:X(m.N),cy:Y(m.soh),r:11,fill:GC[m.g],stroke:'#fff','stroke-width':4},s);
+  txt(s,X(m.N),Y(m.soh)-20,'지금',{'text-anchor':'middle',fill:'#0B1A3A','font-weight':800,'font-size':15});
+}
+
+function scatter(id,xs,ys,xl,fmt,lineB){const s=$(id);const W=400,H=260,pad=[10,12,34,40];
+  const xr=[Math.min(...xs),Math.max(...xs)],yr=[60,102],{X,Y}=axes(s,W,H,pad,xr,yr);
+  for(let v=60;v<=100;v+=20){el('line',{x1:X(xr[0]),x2:X(xr[1]),y1:Y(v),y2:Y(v),stroke:'#E6E9EF'},s);txt(s,pad[3]-8,Y(v)+4,v,{'text-anchor':'end','font-size':12})}
+  xs.forEach((x,i)=>el('circle',{cx:X(x),cy:Y(ys[i]),r:2.2,fill:'#1435C8',opacity:.32},s));
+  const L=ols(xs.map(x=>[1,x]),ys).b;el('line',{x1:X(xr[0]),y1:Y(L[0]+L[1]*xr[0]),x2:X(xr[1]),y2:Y(L[0]+L[1]*xr[1]),stroke:'#0B1A3A','stroke-width':2.5},s);
+  txt(s,X(xr[0]),H-10,fmt(xr[0]),{'font-size':12});txt(s,X(xr[1]),H-10,fmt(xr[1])+' '+xl,{'text-anchor':'end','font-size':12})}
+
+scatter('cN',nA,yA,'회',v=>v.toFixed(0));scatter('cT',tA,yA,'°C',v=>v.toFixed(1));
+const rN=corr(nA,yA), rT=corr(tA,yA);
+$('r1').textContent=`많이 쓸수록 줄어요 · 상관계수 r = ${rN.toFixed(2)}`;
+$('r2').textContent=`뜨겁게 쓸수록 줄어요 · 상관계수 r = ${rT.toFixed(2)}`;
+window.__dbg={MLR,PW,SL_BEFORE,SL_AFTER,rN,rT,TMIN,TMAX};
+update();
+</script>
+</body>
+</html>
