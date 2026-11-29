@@ -197,7 +197,8 @@ svg.chart{display:block;width:100%;height:auto}
       <div class="field">
         <div class="row"><label for="t">평소 배터리 온도</label><output id="tv">32.3<small>°C</small></output></div>
         <input type="range" id="t" min="28" max="37" step="0.1" value="32.3">
-        <span class="hint" id="th">잘 모르면 그대로 두세요. 시험 셀 평균값이에요.</span>
+        <span class="desc">기본값 32.3 °C는 NASA 시험 셀의 평균 온도예요. 겨울에 주로 썼거나 시원한 곳에서 썼다면 조금 낮게, 여름이나 충전하면서 게임·영상을 자주 했다면 조금 높게 옮겨 보세요.</span>
+        <span class="hint" id="th">잘 모르면 그대로 두세요.</span>
       </div>
       <div class="est">
         <div id="estTxt">누적 충전 횟수(추정) –</div>
@@ -397,7 +398,7 @@ function update(){
   const T=+$('t').value;
   $('hv').innerHTML=`${+$('h').value}<small>시간</small>`;$('mov').textContent=fmtMo(+$('mo').value);
   $('tv').innerHTML=`${T.toFixed(1)}<small>°C</small>`;$('sv').innerHTML=`${$('s').value}<small>%</small>`;
-  $('th').textContent=(T<TMIN||T>TMAX)?`시험 범위(${TMIN.toFixed(1)}~${TMAX.toFixed(1)} °C) 밖이라 추정이 부정확해요.`:'잘 모르면 그대로 두세요. 시험 셀 평균값이에요.';
+  $('th').textContent=(T<TMIN||T>TMAX)?`시험 범위(${TMIN.toFixed(1)}~${TMAX.toFixed(1)} °C) 밖이라 추정이 부정확해요.`:'잘 모르면 그대로 두세요.';
   const m=model(), col=GC[m.g];
   $('estTxt').innerHTML=`${m.cyOk?'누적 충전 횟수(입력)':'누적 충전 횟수(추정)'} <b>약 ${Math.round(m.Np)}회</b> · 하루 ${m.perDay.toFixed(2)}회`;
   // 배터리 그림
